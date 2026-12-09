@@ -55,6 +55,10 @@ def run_sync_cycle():
         for config in SOURCE_DB_CONFIGS
         for schema in config["schemas"]
     ]
+    schema_to_dossier = {
+        schema: config.get("dossier", schema)
+        for config, schema in sources
+    }
 
     for _, source_schema in sources:
         EXTRACTION_LAST_ROWS.labels(schema=source_schema).set(0)
@@ -108,7 +112,8 @@ def run_sync_cycle():
         # integrity verification
         print("\nIntegrity Verification")
         for schema, df in extracted_data.items():
-            if verify_integrity(DB_CONFIG_CRM, df, schema) is False:
+            dossier = schema_to_dossier.get(schema, schema)
+            if verify_integrity(DB_CONFIG_CRM, df, dossier) is False:
                 success = False
 
         # dispatching

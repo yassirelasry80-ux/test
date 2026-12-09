@@ -35,7 +35,7 @@ def extract_from_schema(config, schema_name):
             if 'DOSSIER_0' in df.columns:
                 df.drop(columns=['DOSSIER_0'], inplace=True)
 
-            df['DOSSIER_0'] = schema_name
+            df['DOSSIER_0'] = config.get('dossier', schema_name)
 
             # ensure all required columns are there
             required_cols = [

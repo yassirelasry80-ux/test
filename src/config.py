@@ -22,22 +22,33 @@ def _require_env(var_name: str, fallback_var: str | None = None) -> str:
     return value
 
 
-def _build_source_config(schema: str, fallback_suffix: str | None = None) -> dict:
+def _build_source_config(
+    schema: str,
+    fallback_suffix: str | None = None,
+    env_suffix: str | None = None,
+    dossier: str | None = None,
+) -> dict:
     """Build a dedicated Oracle connection config dictionary for one schema."""
-    suffix = schema.upper()
+    suffix = (env_suffix or schema).upper()
     fb = fallback_suffix.upper() if fallback_suffix else None
     return {
         "user": _require_env(f"DB_USER_{suffix}", f"DB_USER_{fb}" if fb else None),
         "password": _require_env(f"DB_PASSWORD_{suffix}", f"DB_PASSWORD_{fb}" if fb else None),
         "dsn": _require_env(f"DB_DSN_{suffix}", f"DB_DSN_{fb}" if fb else None),
         "schemas": [schema],
+        "dossier": dossier or schema,
     }
 
 
 DB_CONFIG_CAS = _build_source_config("CAS", fallback_suffix="1")
 DB_CONFIG_CMGP = _build_source_config("CMGP", fallback_suffix="2")
 DB_CONFIG_SICDA = _build_source_config("SICDA", fallback_suffix="2")
-DB_CONFIG_PHILEA = _build_source_config("PHILEA", fallback_suffix="2")
+DB_CONFIG_PHILEA = _build_source_config(
+    "PHILEA_R",
+    fallback_suffix="2",
+    env_suffix="PHILEA",
+    dossier="PHILEA",
+)
 
 SOURCE_DB_CONFIGS = [
     DB_CONFIG_CAS,
